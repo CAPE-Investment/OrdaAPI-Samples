@@ -13,7 +13,7 @@
 # XecureConnect3 모듈이 설치된 디렉토리 : 전체 경로
 # 젤 뒤에 '\' 안붙이면 큰일납니다.
 [SETUP]
-Module Directory =
+Module Directory =D:\01.Develop\OrdaAPI\OrdaAPI-Samples\sdk\bin\
 
 # 서버 인증서 파일명
 Server Certificate File	= .\test-cert.der
