@@ -1,4 +1,4 @@
-# t1001 — 주식현재가조회
+﻿# t1001 — 주식현재가조회
 
 OrdaAPISvr.dll의 COM 인터페이스로 주식 현재가를 조회하는 C# Windows Forms Sample입니다.
 
@@ -21,7 +21,9 @@ Header Type A, `block=1`, `attr=1`입니다. 입력은 종목코드 6바이트, 
 ## API 흐름
 
 - [MainForm.cs](MainForm.cs)는 COM 초기화·이벤트 구독·세션 종료를 담당합니다.
-- [MainForm.T1001.cs](MainForm.T1001.cs)의 `RequestT1001`에서 `RequestData`에 입력의 첫 바이트, 전체 길이, 빈 연속조회 키를 전달합니다. 반환된 0~255는 요청 ID입니다.
+- [MainForm.cs](MainForm.cs)의 `QueryClick`에서 `RequestData`에 입력의 첫 바이트, 전체 길이, 빈 연속조회 키를 전달합니다. 반환된 0~255는 요청 ID입니다.
 - 한 번에 한 요청을 처리합니다. `OnReceiveData`에서 요청 ID·TR 코드·블록명·길이가 맞으면 해당 고정 블록을 표시합니다. 응답 바이트는 이벤트 안에서 복사하고, 필드는 지정 길이만 읽어 CP949로 표시합니다.
 - `OnReceiveMsgData`에서 서버 메시지를 표시합니다. COM 인터페이스는 네이티브 `RELEASE_DATA`와 헤더의 오류 플래그를 전달하지 않으므로, t1001의 단일 출력 블록으로 데이터 수신을 완료합니다. 메시지만 수신했을 때는 데이터 또는 타임아웃을 기다립니다.
 - SDK의 `OnTimeOut` 이후에는 다시 조회할 수 있습니다. Sample의 30초 제한이 먼저 지나면 접속을 해제한 뒤 재접속하여 조회하세요. 창을 닫으면 진행 중인 조회 상태를 지우고 세션과 COM 객체를 정리합니다.
+
+`MainForm.cs`에서 접속부터 조회 이벤트와 종료까지 확인할 수 있습니다. SDK의 [t1001.cs](../../../../../sdk/structs/csharp/t1001.cs)는 프로젝트의 `Packet/t1001.cs`로 링크합니다. `QueryClick`은 입력 구조체를 `Helper.objectToByte`로 변환하고, `OnReceiveData`는 고정 블록을 `Helper.ByteToObject`로 변환해 필드를 표시합니다.

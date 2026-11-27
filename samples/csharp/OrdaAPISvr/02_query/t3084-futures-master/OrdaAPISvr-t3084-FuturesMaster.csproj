@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
@@ -7,7 +7,6 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>OrdaAPISvrT3084</RootNamespace>
     <AssemblyName>OrdaAPISvr-t3084-FuturesMaster</AssemblyName>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <StartupObject>Program</StartupObject>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <TargetFrameworkProfile>Client</TargetFrameworkProfile>
@@ -45,9 +44,9 @@
     <Compile Include="MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="MainForm.T3084.cs">
-      <DependentUpon>MainForm.cs</DependentUpon>
-      <SubType>Form</SubType>
+    <Compile Include="Helper.cs" />
+    <Compile Include="..\..\..\..\..\sdk\structs\csharp\t3084.cs">
+      <Link>Packet\t3084.cs</Link>
     </Compile>
     <Compile Include="MainForm.Designer.cs">
       <DependentUpon>MainForm.cs</DependentUpon>

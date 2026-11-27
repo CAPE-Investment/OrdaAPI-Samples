@@ -1,4 +1,4 @@
-# t3084 — 선물마스터조회
+﻿# t3084 — 선물마스터조회
 
 OrdaAPISvr.dll의 COM 인터페이스로 선물 마스터를 조회하고 반복 레코드를 Windows Forms ListView에 표시합니다.
 
@@ -20,7 +20,9 @@ Header Type A, `block=1`, `attr=1`입니다. 입력은 `focode` 8바이트와 �
 ## API 흐름
 
 - [MainForm.cs](MainForm.cs)는 COM 초기화·로그인·이벤트 구독과 종료를 담당합니다.
-- [MainForm.T3084.cs](MainForm.T3084.cs)는 `RequestData`에 9바이트 본문의 첫 주소, 길이와 빈 연속조회 키를 전달합니다. 0~255는 요청 ID입니다. 이 서비스는 최초 조회만 요청합니다.
+- [MainForm.cs](MainForm.cs)는 `RequestData`에 9바이트 본문의 첫 주소, 길이와 빈 연속조회 키를 전달합니다. 0~255는 요청 ID입니다. 이 서비스는 최초 조회만 요청합니다.
 - `OnReceiveData`에서 요청 ID·TR·블록명·길이를 확인하고, 이벤트 내에서 배열을 복사합니다. 별도 건수 접두부 없이 첫 바이트부터 53바이트 레코드가 이어지므로 전체 길이를 53으로 나눠 건수를 산출합니다. 유효한 빈 블록은 0건입니다. 종목명은 CP949로 읽고 표시용 패딩만 제거합니다.
 - t3084의 단일 출력 블록으로 데이터 수신을 완료합니다. 서버 메시지는 `OnReceiveMsgData`에 표시하고, 메시지만 도착하면 데이터 또는 타임아웃을 기다립니다. SDK의 `OnTimeOut`이나 Sample의 30초 제한 이후에는 다시 조회할 수 있습니다.
 - 창을 닫으면 조회 상태를 정리하고 세션과 COM 객체를 해제합니다.
+
+`MainForm.cs`에서 접속부터 조회 이벤트와 종료까지 확인할 수 있습니다. SDK의 [t3084.cs](../../../../../sdk/structs/csharp/t3084.cs)는 프로젝트의 `Packet/t3084.cs`로 링크합니다. `QueryClick`은 입력 구조체를 `Helper.objectToByte`로 변환하고, `OnReceiveData`는 각 반복 레코드를 `Helper.ByteToObject`로 변환해 필드를 표시합니다.

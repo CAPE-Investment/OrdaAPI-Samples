@@ -1,10 +1,12 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using OrdaAPISvrLib;
+using APISVR_CS.Packet;
 
 internal partial class MainForm : Form
 {
@@ -389,5 +391,181 @@ internal partial class MainForm : Form
             if (!string.Equals(path == null ? null : path.Trim('"'), expected, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("32비트 COM 등록이 선택한 SDK DLL을 가리켜야 합니다. README의 등록 절차를 확인하세요.");
         }
+    }
+
+    private const string OutputBlock = "t3084OutBlock";
+    private static readonly Encoding Korean = Encoding.GetEncoding(949);
+
+    private readonly Queue<Action> deferredQueryEvents = new Queue<Action>();
+    private int requestId = -1, lastRequestId = -1;
+    private bool submittingQuery;
+
+    private void QueryClick(object sender, EventArgs e)
+    {
+        Execute(delegate
+        {
+            if (api.IsLogin() != Success)
+            {
+                loggedIn = false;
+                ResetQuery();
+                accountList.Items.Clear();
+                WriteResult("로그인이 필요합니다.");
+                return;
+            }
+
+            t3084.InBlock inBlock = new t3084.InBlock();
+            inBlock.focode = Helper.EncodeField(focode.Text, 8, "단축코드", Ansi);
+            inBlock._focode = new[] { (byte)' ' };
+            int size = Marshal.SizeOf(inBlock);
+            byte[] input = Helper.objectToByte(inBlock);
+            ClearRows();
+            lastRequestId = -1;
+            submittingQuery = true;
+            try
+            {
+                // 입력 본문의 첫 주소와 길이를 전달합니다. 빈 키는 최초 조회입니다.
+                int result = api.RequestData(t3084.TRCode, ref input[0], size, "");
+                Report("RequestData(t3084)", result);
+                if (connected && loggedIn && result >= 0 && result <= 255)
+                {
+                    requestId = lastRequestId = result;
+                    queryTimer.Start();
+                }
+                else if (result < 0 || result > 255)
+                    WriteResult("조회 요청이 실패했습니다.");
+            }
+            finally
+            {
+                submittingQuery = false;
+                while (deferredQueryEvents.Count > 0)
+                    deferredQueryEvents.Dequeue()();
+            }
+        });
+    }
+
+    private void OnReceiveData(int id, string code, string block, ref Array data, int length)
+    {
+        if (closing || (!submittingQuery && id != requestId))
+            return;
+
+        // COM 이벤트가 반환되면 DLL이 원본 SAFEARRAY를 해제합니다.
+        int recordSize = Marshal.SizeOf(typeof(t3084.OutBlock));
+        byte[] bytes = data as byte[];
+        byte[] payload = null;
+        if (length >= 0 && length % recordSize == 0)
+        {
+            if (bytes != null && bytes.Length == length)
+                payload = (byte[])bytes.Clone();
+            else if (length == 0 && data == null)
+                payload = new byte[0];
+        }
+        DispatchQueryEvent(delegate
+        {
+            if (requestId < 0 || id != requestId)
+                return;
+            if (code != t3084.TRCode || block != OutputBlock)
+            {
+                WriteResult("요청한 t3084 서비스 또는 출력 블록과 다른 응답입니다.");
+                return;
+            }
+
+            FinishQuery();
+            if (payload == null)
+            {
+                WriteResult("t3084 응답 길이가 53바이트 레코드 구조와 맞지 않습니다.");
+                return;
+            }
+
+            // 레코드 수는 본문 길이로 계산합니다.
+            var rows = new ListViewItem[payload.Length / recordSize];
+            byte[] recordData = new byte[recordSize];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Buffer.BlockCopy(payload, i * recordSize, recordData, 0, recordSize);
+                var record = (t3084.OutBlock)Helper.ByteToObject(recordData, typeof(t3084.OutBlock));
+                rows[i] = new ListViewItem(new[] {
+                    (i + 1).ToString(),
+                    ReadField(record.shcode),
+                    ReadField(record.expcode),
+                    ReadField(record.hname)
+                });
+            }
+            quoteList.BeginUpdate();
+            try
+            {
+                quoteList.Items.Clear();
+                quoteList.Items.AddRange(rows);
+                rowCount.Text = "레코드 수: " + rows.Length;
+            }
+            finally
+            {
+                quoteList.EndUpdate();
+            }
+            WriteResult("선물마스터 조회 결과를 수신했습니다. 요청 ID " + id);
+        });
+    }
+
+    private static string ReadField(byte[] field)
+    {
+        return Korean.GetString(field).TrimEnd(' ', '\0').TrimStart(' ');
+    }
+
+    private void OnReceiveMsgData(int id, string code, string message)
+    {
+        DispatchQueryEvent(delegate
+        {
+            if (lastRequestId >= 0 && id == lastRequestId)
+                WriteResult("서버 메시지 [" + code + "] " + message);
+        });
+    }
+
+    private void OnTimeOut(int id)
+    {
+        DispatchQueryEvent(delegate
+        {
+            if (requestId >= 0 && id == requestId)
+            {
+                FinishQuery();
+                WriteResult("SDK 조회 시간이 초과되었습니다. 다시 조회할 수 있습니다.");
+            }
+        });
+    }
+
+    private void DispatchQueryEvent(Action response)
+    {
+        if (closing)
+            return;
+        // RequestData 반환 전에 들어온 이벤트도 요청 ID가 확정된 뒤 처리합니다.
+        if (submittingQuery)
+            deferredQueryEvents.Enqueue(response);
+        else
+            response();
+    }
+
+    private void QueryTimeout(object sender, EventArgs e)
+    {
+        FinishQuery();
+        WriteResult("조회 결과 대기 시간이 초과되었습니다. 다시 조회할 수 있습니다.");
+    }
+
+    private void FinishQuery()
+    {
+        queryTimer.Stop();
+        requestId = -1;
+        UpdateControls();
+    }
+
+    private void ResetQuery()
+    {
+        lastRequestId = -1;
+        deferredQueryEvents.Clear();
+        FinishQuery();
+        ClearRows();
+    }
+
+    private void ClearRows()
+    {
+        quoteList.Items.Clear();
+        rowCount.Text = "레코드 수: 0";
     }
 }

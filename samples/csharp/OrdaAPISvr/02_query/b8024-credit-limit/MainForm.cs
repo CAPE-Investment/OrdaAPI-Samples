@@ -1,10 +1,12 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using OrdaAPISvrLib;
+using APISVR_CS.Packet;
 
 internal partial class MainForm : Form
 {
@@ -389,5 +391,223 @@ internal partial class MainForm : Form
             if (!string.Equals(path == null ? null : path.Trim('"'), expected, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("32비트 COM 등록이 선택한 SDK DLL을 가리켜야 합니다. README의 등록 절차를 확인하세요.");
         }
+    }
+
+    private static readonly Encoding Korean = Encoding.GetEncoding(949);
+
+    private const int CountSize = 5;
+
+    private readonly Queue<Action> deferredQueryEvents = new Queue<Action>();
+    private int requestId = -1, lastRequestId = -1;
+    private bool submittingQuery;
+
+    private void QueryClick(object sender, EventArgs e)
+    {
+        Execute(delegate
+        {
+            if (api.IsLogin() != Success)
+            {
+                loggedIn = false;
+                ResetQuery();
+                accountList.Items.Clear();
+                WriteResult("로그인이 필요합니다.");
+                return;
+            }
+
+            if (limitClass.SelectedIndex < 0 || limitValue.SelectedIndex < 0)
+            {
+                WriteResult("한도분류코드와 한도값구분을 선택하세요.");
+                return;
+            }
+            b8024.InBlock inBlock = new b8024.InBlock();
+            inBlock.reccnt = Helper.EncodeField(recordCount.Text, 5, "레코드갯수", Ansi);
+            inBlock.lmtclasscd = Helper.EncodeField(limitClass.SelectedIndex == 0 ? "A4" : "A5", 2, "한도분류코드", Ansi);
+            inBlock.expcode = Helper.EncodeField(issueCode.Text, 12, "종목번호", Ansi);
+            inBlock.AcntNo = Helper.EncodeField(accountNumberInput.Text, 20, "계좌번호", Ansi);
+            inBlock.jolmtgb = Helper.EncodeField(stockLimitType.Text, 1, "종목한도구분", Ansi);
+            inBlock.lmtvaluegb = Helper.EncodeField(limitValue.SelectedIndex == 0 ? "1" : "2", 1, "한도값구분", Ansi);
+            int size = Marshal.SizeOf(inBlock);
+            byte[] input = Helper.objectToByte(inBlock);
+            ClearRows();
+            lastRequestId = -1;
+            submittingQuery = true;
+            try
+            {
+                // 입력 본문의 첫 주소와 길이를 전달합니다. 빈 키는 최초 조회입니다.
+                int result = api.RequestData(b8024.TRCode, ref input[0], size, "");
+                Report("RequestData(b8024)", result);
+                if (connected && loggedIn && result >= 0 && result <= 255)
+                {
+                    requestId = lastRequestId = result;
+                    queryTimer.Start();
+                }
+                else if (result < 0 || result > 255)
+                    WriteResult("조회 요청이 실패했습니다.");
+            }
+            finally
+            {
+                submittingQuery = false;
+                while (deferredQueryEvents.Count > 0)
+                    deferredQueryEvents.Dequeue()();
+            }
+        });
+    }
+
+    private void OnReceiveData(int id, string code, string block, ref Array data, int length)
+    {
+        if (closing || (!submittingQuery && id != requestId))
+            return;
+
+        // COM 이벤트가 반환되면 DLL이 원본 SAFEARRAY를 해제합니다.
+        byte[] bytes = data as byte[];
+        byte[] payload = bytes != null && bytes.Length == length ? (byte[])bytes.Clone() : null;
+        DispatchQueryEvent(delegate
+        {
+            if (requestId < 0 || id != requestId)
+                return;
+            // Type B 비블록 응답에는 블록명이 없습니다.
+            if (code != b8024.TRCode || !string.IsNullOrEmpty(block))
+            {
+                WriteResult("요청한 b8024 비블록 응답과 서비스 코드 또는 블록명이 다릅니다.");
+                return;
+            }
+
+            FinishQuery();
+            int fixedSize = Marshal.SizeOf(typeof(b8024.OutBlock));
+            int recordSize = Marshal.SizeOf(typeof(b8024.OutBlock1));
+            int recordsOffset = fixedSize + CountSize;
+            if (payload == null || payload.Length < recordsOffset)
+            {
+                WriteResult("b8024 응답 길이 또는 5바이트 반복 건수가 올바르지 않습니다.");
+                return;
+            }
+
+            // 고정 블록의 reccnt와 별개로, 바로 뒤에 ASCII 건수 5바이트가 있습니다.
+            string countText = Encoding.ASCII.GetString(payload, fixedSize, CountSize).Trim(' ');
+            int count = 0;
+            foreach (char c in countText)
+            {
+                if (c < '0' || c > '9')
+                {
+                    count = -1;
+                    break;
+                }
+                count = count * 10 + c - '0';
+            }
+            if (countText.Length == 0 || count < 0 || payload.Length != recordsOffset + count * recordSize)
+            {
+                WriteResult("b8024 응답 길이 또는 5바이트 반복 건수가 올바르지 않습니다.");
+                return;
+            }
+
+            byte[] fixedData = new byte[fixedSize];
+            Buffer.BlockCopy(payload, 0, fixedData, 0, fixedData.Length);
+            var outBlock = (b8024.OutBlock)Helper.ByteToObject(fixedData, typeof(b8024.OutBlock));
+            var fixedRow = new ListViewItem(new[] {
+                ReadField(outBlock.reccnt),
+                ReadField(outBlock.lmtclasscd),
+                ReadField(outBlock.expcode),
+                ReadField(outBlock.AcntNo),
+                ReadField(outBlock.jolmtgb),
+                ReadField(outBlock.lmtvaluegb)
+            });
+
+            var rows = new ListViewItem[count];
+            byte[] recordData = new byte[recordSize];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Buffer.BlockCopy(payload, recordsOffset + i * recordSize, recordData, 0, recordSize);
+                var record = (b8024.OutBlock1)Helper.ByteToObject(recordData, typeof(b8024.OutBlock1));
+                rows[i] = new ListViewItem(new[] {
+                    (i + 1).ToString(),
+                    ReadField(record.lmtclassnm),
+                    ReadField(record.hname),
+                    ReadField(record.lmtgbnm),
+                    ReadField(record.lmtval),
+                    ReadField(record.loanjanval),
+                    ReadField(record.useablelmtamt)
+                });
+            }
+
+            fixedList.Items.Clear();
+            fixedList.Items.Add(fixedRow);
+            quoteList.BeginUpdate();
+            try
+            {
+                quoteList.Items.Clear();
+                quoteList.Items.AddRange(rows);
+                rowCount.Text = "반복 레코드 수: " + rows.Length;
+            }
+            finally
+            {
+                quoteList.EndUpdate();
+            }
+            WriteResult("신용한도 조회 결과를 수신했습니다. 요청 ID " + id);
+        });
+    }
+
+    private static string ReadField(byte[] field)
+    {
+        return Korean.GetString(field).TrimEnd(' ', '\0').TrimStart(' ');
+    }
+
+    private void OnReceiveMsgData(int id, string code, string message)
+    {
+        DispatchQueryEvent(delegate
+        {
+            if (lastRequestId >= 0 && id == lastRequestId)
+                WriteResult("서버 메시지 [" + code + "] " + message);
+        });
+    }
+
+    private void OnTimeOut(int id)
+    {
+        DispatchQueryEvent(delegate
+        {
+            if (requestId >= 0 && id == requestId)
+            {
+                FinishQuery();
+                WriteResult("SDK 조회 시간이 초과되었습니다. 다시 조회할 수 있습니다.");
+            }
+        });
+    }
+
+    private void DispatchQueryEvent(Action response)
+    {
+        if (closing)
+            return;
+        // RequestData 반환 전에 들어온 이벤트도 요청 ID가 확정된 뒤 처리합니다.
+        if (submittingQuery)
+            deferredQueryEvents.Enqueue(response);
+        else
+            response();
+    }
+
+    private void QueryTimeout(object sender, EventArgs e)
+    {
+        FinishQuery();
+        WriteResult("조회 결과 대기 시간이 초과되었습니다. 다시 조회할 수 있습니다.");
+    }
+
+    private void FinishQuery()
+    {
+        queryTimer.Stop();
+        requestId = -1;
+        UpdateControls();
+    }
+
+    private void ResetQuery()
+    {
+        lastRequestId = -1;
+        deferredQueryEvents.Clear();
+        FinishQuery();
+        ClearRows();
+    }
+
+    private void ClearRows()
+    {
+        quoteList.Items.Clear();
+        fixedList.Items.Clear();
+        rowCount.Text = "반복 레코드 수: 0";
     }
 }

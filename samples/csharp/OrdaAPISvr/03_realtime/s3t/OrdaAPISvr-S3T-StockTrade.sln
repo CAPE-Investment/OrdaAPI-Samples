@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdaAPISvr-S3T-StockTrade", "OrdaAPISvr-S3T-StockTrade.csproj", "{C764A3AE-511C-452F-9B23-EF307837F769}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x86 = Debug|x86
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C764A3AE-511C-452F-9B23-EF307837F769}.Debug|x86.ActiveCfg = Debug|x86
+		{C764A3AE-511C-452F-9B23-EF307837F769}.Debug|x86.Build.0 = Debug|x86
+		{C764A3AE-511C-452F-9B23-EF307837F769}.Release|x86.ActiveCfg = Release|x86
+		{C764A3AE-511C-452F-9B23-EF307837F769}.Release|x86.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
