@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdaAPISvr-d8812-FuturesOrders", "OrdaAPISvr-d8812-FuturesOrders.csproj", "{73541A6E-AD8A-424D-AA5B-7514E62B24CD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x86 = Debug|x86
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{73541A6E-AD8A-424D-AA5B-7514E62B24CD}.Debug|x86.ActiveCfg = Debug|x86
+		{73541A6E-AD8A-424D-AA5B-7514E62B24CD}.Debug|x86.Build.0 = Debug|x86
+		{73541A6E-AD8A-424D-AA5B-7514E62B24CD}.Release|x86.ActiveCfg = Release|x86
+		{73541A6E-AD8A-424D-AA5B-7514E62B24CD}.Release|x86.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

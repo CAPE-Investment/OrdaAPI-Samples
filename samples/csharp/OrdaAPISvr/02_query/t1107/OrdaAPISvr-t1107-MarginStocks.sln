@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdaAPISvr-t1107-MarginStocks", "OrdaAPISvr-t1107-MarginStocks.csproj", "{3BFC8D83-E71A-451D-9FEE-87D9B9D7387D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x86 = Debug|x86
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3BFC8D83-E71A-451D-9FEE-87D9B9D7387D}.Debug|x86.ActiveCfg = Debug|x86
+		{3BFC8D83-E71A-451D-9FEE-87D9B9D7387D}.Debug|x86.Build.0 = Debug|x86
+		{3BFC8D83-E71A-451D-9FEE-87D9B9D7387D}.Release|x86.ActiveCfg = Release|x86
+		{3BFC8D83-E71A-451D-9FEE-87D9B9D7387D}.Release|x86.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
