@@ -46,7 +46,6 @@ const InputField INPUT_FIELDS[] = {
     {L"프로그램호가유형코드 (pgmtype)", 77, 2, "00", FALSE, FALSE, NULL, 0},
     {L"공매도가능여부 (gongtype)", 79, 1, "0", FALSE, FALSE, NULL, 0},
     {L"공매도호가구분 (gonghoga)", 80, 1, "0", FALSE, FALSE, NULL, 0},
-    {L"통신매체코드 (tongsingb)", 81, 2, "11", FALSE, FALSE, NULL, 0},
     {L"신용거래코드 (sinmemecode)", 83, 3, "000", FALSE, FALSE, NULL, 0},
     {L"대출일 (loandt)", 86, 8, "00000000", FALSE, FALSE, NULL, 0},
     {L"회원번호 (memnumber)", 94, 3, "   ", FALSE, FALSE, NULL, 0},
@@ -156,7 +155,6 @@ BOOL BuildInput(OrderInput &input)
                       input.pgmtype,
                       input.gongtype,
                       input.gonghoga,
-                      input.tongsingb,
                       input.sinmemecode,
                       input.loandt,
                       input.memnumber,
@@ -266,6 +264,16 @@ BOOL BuildInput(OrderInput &input)
         }
         SecureZeroMemory(value, sizeof(value));
     }
+    char commMedia[sizeof(input.tongsingb) + 1] = {0};
+    const int commMediaLength = Common::Api()->GetCommMedia(commMedia, sizeof(commMedia));
+    if (commMediaLength != sizeof(input.tongsingb) ||
+        commMedia[0] == '\0' || commMedia[1] == '\0' ||
+        (commMedia[0] == ' ' && commMedia[1] == ' '))
+    {
+        Log("Could not retrieve the communication media code.");
+        return FALSE;
+    }
+    memcpy(input.tongsingb, commMedia, sizeof(input.tongsingb));
     return TRUE;
 }
 void ClearPasswords()

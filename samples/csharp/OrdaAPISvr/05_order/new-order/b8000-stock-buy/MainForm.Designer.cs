@@ -55,8 +55,6 @@
     private System.Windows.Forms.TextBox input_gongtype;
     private System.Windows.Forms.Label input_gonghogaLabel;
     private System.Windows.Forms.TextBox input_gonghoga;
-    private System.Windows.Forms.Label input_tongsingbLabel;
-    private System.Windows.Forms.TextBox input_tongsingb;
     private System.Windows.Forms.Label input_sinmemecodeLabel;
     private System.Windows.Forms.TextBox input_sinmemecode;
     private System.Windows.Forms.Label input_loandtLabel;
@@ -177,8 +175,6 @@
         this.input_gongtype = new System.Windows.Forms.TextBox();
         this.input_gonghogaLabel = new System.Windows.Forms.Label();
         this.input_gonghoga = new System.Windows.Forms.TextBox();
-        this.input_tongsingbLabel = new System.Windows.Forms.Label();
-        this.input_tongsingb = new System.Windows.Forms.TextBox();
         this.input_sinmemecodeLabel = new System.Windows.Forms.Label();
         this.input_sinmemecode = new System.Windows.Forms.TextBox();
         this.input_loandtLabel = new System.Windows.Forms.Label();
@@ -582,19 +578,6 @@
         this.input_gonghoga.MaxLength = 1;
         this.input_gonghoga.Text = "0";
 
-        this.input_tongsingbLabel.Location = new System.Drawing.Point(8, 340);
-        this.input_tongsingbLabel.Name = "input_tongsingbLabel";
-        this.input_tongsingbLabel.Size = new System.Drawing.Size(257, 22);
-        this.input_tongsingbLabel.TabIndex = 22;
-        this.input_tongsingbLabel.Text = "통신매체코드 (tongsingb)";
-
-        this.input_tongsingb.Location = new System.Drawing.Point(269, 336);
-        this.input_tongsingb.Name = "input_tongsingb";
-        this.input_tongsingb.Size = new System.Drawing.Size(225, 23);
-        this.input_tongsingb.TabIndex = 23;
-        this.input_tongsingb.MaxLength = 2;
-        this.input_tongsingb.Text = "11";
-
         this.input_sinmemecodeLabel.Location = new System.Drawing.Point(8, 370);
         this.input_sinmemecodeLabel.Name = "input_sinmemecodeLabel";
         this.input_sinmemecodeLabel.Size = new System.Drawing.Size(257, 22);
@@ -956,8 +939,6 @@
             this.input_gongtype,
             this.input_gonghogaLabel,
             this.input_gonghoga,
-            this.input_tongsingbLabel,
-            this.input_tongsingb,
             this.input_sinmemecodeLabel,
             this.input_sinmemecode,
             this.input_loandtLabel,

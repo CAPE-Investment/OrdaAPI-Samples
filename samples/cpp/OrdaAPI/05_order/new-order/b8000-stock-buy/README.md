@@ -38,7 +38,7 @@
 | `pgmtype` | 프로그램호가유형코드 | 2 | Edit / `00` |
 | `gongtype` | 공매도가능여부 | 1 | Edit / `0` |
 | `gonghoga` | 공매도호가구분 | 1 | Edit / `0` |
-| `tongsingb` | 통신매체코드 | 2 | Edit / `11` |
+| `tongsingb` | 통신매체코드 | 2 | `GetCommMedia()`로 자동 설정 |
 | `sinmemecode` | 신용거래코드 | 3 | Edit / `000` |
 | `loandt` | 대출일 | 8 | Edit / `00000000` |
 | `memnumber` | 회원번호 | 3 | Edit / 공백 3개 |

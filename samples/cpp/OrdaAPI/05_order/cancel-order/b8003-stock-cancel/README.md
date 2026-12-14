@@ -33,7 +33,7 @@
 | `passwd` | 계좌비밀번호 | 8 | 비밀번호 Edit / 기본값 없음 |
 | `expcode` | 종목번호 | 12 | Edit / 기본값 없음 |
 | `qty` | 주문수량 | 16 | Edit / 기본값 없음; 숫자 필수, 앞쪽 0 채움 |
-| `tongsingb` | 통신매체코드 | 2 | Edit / `11` |
+| `tongsingb` | 통신매체코드 | 2 | `GetCommMedia()`로 자동 설정 |
 | `groupid` | 그룹ID | 20 | Edit / 공백 20개 |
 | `stragb` | 전략코드 | 6 | Edit / 공백 6개 |
 | `ordernum` | 주문회차 | 10 | Edit / `0000000000` |

@@ -36,7 +36,7 @@
 | `hogagb` | 호가유형코드 | 2 | ComboBox: `00` 지정가, `03` 시장가, `06` 최유리지정가, `07` 최우선지정가 / `00` |
 | `memegb` | 주문조건구분 | 1 | Edit / `0` |
 | `price` | 주문가 | 13 | Edit / 기본값 없음; 정수 최대 10자리, 전송 시 `.00` 추가 |
-| `tongsingb` | 통신매체코드 | 2 | Edit / `11` |
+| `tongsingb` | 통신매체코드 | 2 | `GetCommMedia()`로 자동 설정 |
 | `stragb` | 전략코드 | 6 | Edit / 공백 6개 |
 | `groupid` | 그룹ID | 20 | Edit / 공백 20개 |
 | `ordernum` | 주문회차 | 10 | Edit / `0000000000` |

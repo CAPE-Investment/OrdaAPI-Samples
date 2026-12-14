@@ -42,7 +42,6 @@ const InputField INPUT_FIELDS[] = {
     {L"호가유형코드 (hogagb)", 71, 2, "00", FALSE, FALSE, PB_ORDTYPE, _countof(PB_ORDTYPE)},
     {L"주문조건구분 (memegb)", 73, 1, "0", FALSE, FALSE, NULL, 0},
     {L"주문가 (price)", 74, 13, "", FALSE, FALSE, NULL, 0},
-    {L"통신매체코드 (tongsingb)", 87, 2, "11", FALSE, FALSE, NULL, 0},
     {L"전략코드 (stragb)", 89, 6, "      ", FALSE, FALSE, NULL, 0},
     {L"그룹ID (groupid)", 95, 20, "                    ", FALSE, FALSE, NULL, 0},
     {L"주문회차 (ordernum)", 115, 10, "0000000000", FALSE, FALSE, NULL, 0},
@@ -134,7 +133,7 @@ BOOL BuildInput(OrderInput &input)
     char *fields[] = {input.reccnt,       input.orgordno,      input.accno,
                       input.passwd,       input.expcode,       input.qty,
                       input.hogagb,       input.memegb,        input.price,
-                      input.tongsingb,    input.stragb,        input.groupid,
+                      input.stragb,        input.groupid,
                       input.ordernum,     input.portnum,       input.basketnum,
                       input.tranchnum,    input.itemnum,       input.TrgtOrdMktCode,
                       input.SorChldOrdYn, input.AlgoStrtgCode, input.TrdrID,
@@ -250,6 +249,16 @@ BOOL BuildInput(OrderInput &input)
         }
         SecureZeroMemory(value, sizeof(value));
     }
+    char commMedia[sizeof(input.tongsingb) + 1] = {0};
+    const int commMediaLength = Common::Api()->GetCommMedia(commMedia, sizeof(commMedia));
+    if (commMediaLength != sizeof(input.tongsingb) ||
+        commMedia[0] == '\0' || commMedia[1] == '\0' ||
+        (commMedia[0] == ' ' && commMedia[1] == ' '))
+    {
+        Log("Could not retrieve the communication media code.");
+        return FALSE;
+    }
+    memcpy(input.tongsingb, commMedia, sizeof(input.tongsingb));
     return TRUE;
 }
 void ClearPasswords()

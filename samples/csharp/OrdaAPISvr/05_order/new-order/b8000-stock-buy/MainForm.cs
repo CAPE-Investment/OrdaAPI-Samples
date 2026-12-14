@@ -440,7 +440,10 @@ internal partial class MainForm : Form
                 inBlock.pgmtype = Helper.EncodeField(input_pgmtype.Text, 2, "프로그램호가유형코드", Ansi);
                 inBlock.gongtype = Helper.EncodeField(input_gongtype.Text, 1, "공매도가능여부", Ansi);
                 inBlock.gonghoga = Helper.EncodeField(input_gonghoga.Text, 1, "공매도호가구분", Ansi);
-                inBlock.tongsingb = Helper.EncodeField(input_tongsingb.Text, 2, "통신매체코드", Ansi);
+                string commMedia = api.GetCommMedia();
+                if (string.IsNullOrWhiteSpace(commMedia) || Ansi.GetByteCount(commMedia) != 2)
+                    throw new InvalidOperationException("통신매체코드를 가져오지 못했거나 길이가 2바이트가 아닙니다.");
+                inBlock.tongsingb = Helper.EncodeField(commMedia, 2, "통신매체코드", Ansi);
                 inBlock.sinmemecode = Helper.EncodeField(input_sinmemecode.Text, 3, "신용거래코드", Ansi);
                 inBlock.loandt = Helper.EncodeField(input_loandt.Text, 8, "대출일", Ansi);
                 inBlock.memnumber = Helper.EncodeField(input_memnumber.Text, 3, "회원번호", Ansi);

@@ -36,7 +36,7 @@
 | `tradegb` | 선물옵션거래유형코드 | 2 | Edit / `03` |
 | `price` | 주문가 | 13 | Edit / 기본값 없음 |
 | `qty` | 주문수량 | 16 | Edit / 기본값 없음 |
-| `tongsingb` | 통신매체코드 | 2 | Edit / `11` |
+| `tongsingb` | 통신매체코드 | 2 | `GetCommMedia()`로 자동 설정 |
 | `stragb` | 전략코드 | 6 | Edit / 공백 6개 |
 | `groupid` | 그룹ID | 20 | Edit / 공백 20개 |
 | `ordernum` | 주문회차 | 10 | Edit / `0000000000` |
